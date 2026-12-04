@@ -92,7 +92,7 @@ flowchart TD
 ```text
 INT 396/
 ├── app/
-│   └── main.py                     # Interactive Streamlit Web Application (5 Tabs)
+│   └── main.py                     # Interactive Streamlit Web Application (4 Tabs)
 ├── data/
 │   ├── raw/
 │   │   └── rural_micro_entrepreneurs_synthetic.csv  # Calibrated synthetic survey data (N=4,000)
@@ -182,7 +182,7 @@ python run_pipeline.py --app
    - Interactive input sliders for loan applicants.
    - Real-time prediction with model confidence and class probability distribution.
    - Instant generation and one-click JSON download of the **Official Field Officer Action Card**.
-5. **🔬 Model Governance & Faculty Defense Suite:** Comprehensive audit logs, bootstrap stability plots, cross-validation confusion matrix, and viva defense FAQs.
+5. **🔬 Model Governance & Validation Visuals:** PCA/UMAP projections, metric sweep plots, bootstrap stability plots, and cross-validation confusion matrix.
 
 ---
 

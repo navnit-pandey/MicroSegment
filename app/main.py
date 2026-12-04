@@ -193,11 +193,6 @@ st.sidebar.metric(
     f"{pct_share:.1f}% of total 4,000"
 )
 
-st.sidebar.info(
-    "💡 **Viva Tip:** Tell your teacher that traditional banks use one fixed loan rule for everyone. "
-    "MicroSegment uses Machine Learning (K-Means) to group rural borrowers into 5 actionable business types."
-)
-
 
 # ─────────────────────────────────────────────────────────────────────
 # 4. Header & DYNAMIC Top KPI Metrics
@@ -278,15 +273,14 @@ st.write("")
 
 
 # ─────────────────────────────────────────────────────────────────────
-# 5. Clean, Student-Friendly Main Tabs
+# 5. Clean, Interactive Main Tabs
 # ─────────────────────────────────────────────────────────────────────
 
 tabs = st.tabs([
     "📊 1. Portfolio Dashboard",
     "👥 2. The 5 Customer Groups",
     "⚡ 3. Test a Borrower (Live Demo)",
-    "📈 4. How the AI Model Works",
-    "🎓 5. Viva / Defense Q&A"
+    "📈 4. How the AI Model Works"
 ])
 
 
@@ -458,7 +452,7 @@ with tabs[1]:
 with tabs[2]:
     st.subheader("⚡ Live Demo: Test a Synthetic Loan Applicant Profile")
     st.markdown(
-        "Try this in your viva! Choose a calibrated demo borrower profile or enter custom values. "
+        "Choose a calibrated demo borrower profile or enter custom values. "
         "Our trained **Random Forest cluster partition emulator** categorizes the applicant, computes domain-engineered risk metrics, "
         "and generates a personalized, actionable advisory action card."
     )
@@ -728,95 +722,6 @@ with tabs[3]:
             "A Mean Adjusted Rand Index (ARI) of 0.941 ± 0.038 across 100 perturbed subsamples confirms that cluster boundaries are structurally persistent and resistant to sampling noise."
         )
 
-
-# ═════════════════════════════════════════════════════════════════════
-# TAB 5: VIVA & DEFENSE Q&A (Academic & Faculty Defense Guide)
-# ═════════════════════════════════════════════════════════════════════
-with tabs[4]:
-    st.subheader("🎓 Viva & Defense Guide: Questions Your Professor Will Ask")
-    st.markdown("Clear, statistically rigorous answers for academic evaluation and faculty viva defense:")
-
-    with st.expander("Q1: What is the main problem and objective of your project?"):
-        st.markdown("""
-        **Core Defense Answer:**
-        > *"In rural priority-sector lending (MUDRA, NRLM, Regional Rural Banks), small micro-enterprises are treated as a **monolithic, undifferentiated cohort**. 
-        A rainfed seasonal crop farmer receives the exact same rigid monthly EMI as a village grocery retailer, causing preventable defaults and informal debt traps. 
-        Conversely, productive growing units receive suboptimal credit limits and zero market linkage.
-        
-        **MicroSegment** uses unsupervised machine learning to discover 5 structurally distinct socio-economic archetypes at loan origination, 
-        and operationalizes them into persona-specific advisory cards, flexible repayment blueprints, and proactive early warning risk alerts."*
-        """)
-
-    with st.expander("Q2: What do the accuracy figures (98.8% F1) actually mean? Does this prove real-world accuracy?"):
-        st.markdown("""
-        **Statistical Clarification for Examiner:**
-        > *"The 98.8% cross-validation Macro F1-score measures **Cluster Partition Emulation Fidelity**, NOT real-world borrower credit prediction accuracy.
-        
-        Here is the critical distinction:
-        1. **Unsupervised Discovery:** K-Means discovered the 5 natural customer clusters from the data without labels.
-        2. **Surrogate Classifier:** To score walk-in applicants in milliseconds without re-computing $N=4,000$ distance matrices, we trained a Random Forest emulator. The 98.8% F1 confirms that the Random Forest reproduces K-Means decisions with near-perfect fidelity.
-        3. **Synthetic Generator Recovery:** Comparing clustering against the generator's latent labels yields an ARI of 0.982, confirming recovery of the synthetic structure.
-        4. **Real-World Validation Requirement:** To make production claims for actual bank disbursement, prospective validation must be conducted on independent empirical administrative data (e.g. NABARD NAFIS or MUDRA loan books)."*
-        """)
-
-    with st.expander("Q3: Your initial framing target was Silhouette ≥ 0.35 and DB ≤ 1.35, but the model scored 0.2515 and 1.4442. Did the model fail?"):
-        st.markdown(r"""
-        **Methodological Justification for Examiner:**
-        > *"No, the model did not fail. Initial targets of ≥ 0.35 were hypothetical textbook benchmarks derived from low-dimensional synthetic Gaussian blobs. In real-world and high-dimensional survey datasets (32 continuous and one-hot features):
-        
-        1. **Curse of Dimensionality:** Euclidean distance concentration in 32 dimensions naturally lowers geometric silhouette width.
-        2. **Continuous Socio-Economic Overlap:** Viable rural businesses exist along a continuous spectrum rather than in isolated hyper-spheres; forcing artificial separation would distort reality.
-        3. **Global Mathematical Optimum:** Across all tested algorithms and cluster counts ($k=2 \dots 10$), **$k=5$ is the unambiguous simultaneous global optimum**:
-           - Peak Silhouette ($0.2515$, a $+21.5\%$ jump over $k=4$).
-           - Minimum Davies-Bouldin ($1.4442$, lower is better).
-           - Peak Calinski-Harabasz ($1024.1$).
-        4. **Exceptional Stability:** The Bootstrap stability test achieved a **Mean ARI of 0.941 ± 0.038** across 100 resamples (well above the academic robustness threshold of 0.80), proving the 5 clusters are structurally genuine and mathematically resilient."*
-        """)
-
-    with st.expander("Q4: Are demographic attributes (gender, education, region, SHG) included? What are the fair lending safeguards?"):
-        st.markdown("""
-        **Fair Lending & Ethical Defense:**
-        > *"Our model explicitly differentiates between prohibited social attributes and operational socio-demographic channels:
-        
-        1. **Strictly Excluded Attributes:** Caste, religion, marital status, and personal familial assets were strictly omitted to prevent systemic bias and unlawful discrimination.
-        2. **Operationally Included Attributes:**
-           - **Gender & SHG Membership:** Essential in Indian priority-sector lending because the National Rural Livelihood Mission (NRLM) operates primarily through women's Self-Help Groups (SHGs). Including these attributes allows the system to direct affirmative 4% interest subventions and collective marketing access to women artisans (Segment 3).
-           - **Region & Location Type:** Captures agro-climatic seasonality, crop cycles, and market density across India.
-           - **Education:** Used as an operational proxy to tailor extension training formats (vernacular/visual vs digital accounting).
-        3. **Affirmative Support vs. Credit Denial:** Segment assignment is used **exclusively for tailored advisory, cashflow structuring, and positive enablement — never for automated credit denial, loan rejection, or predatory risk pricing**."*
-        """)
-
-    with st.expander("Q5: The dataset is synthetic. What are its limitations, and how would you validate it empirically?"):
-        st.markdown("""
-        **Data Science Realism Answer:**
-        > *"The 4,000 records were generated using a calibrated multi-archetype mixture model reflecting RBI, NABARD (NAFIS), and MUDRA distribution parameters, including realistic right-skewness and missingness (MCAR).
-        
-        However, synthetic data has inherent limitations:
-        - It assumes parametric distributions that may underestimate macroeconomic co-dependencies (e.g. state-wide droughts or supply chain disruptions).
-        - To validate this architecture empirically before production deployment, the pipeline can directly ingest plug-and-play public datasets:
-          1. **NABARD All India Rural Financial Inclusion Survey (NAFIS)**
-          2. **MUDRA Scheme Cohort Performance Reports (PMMY MIS)**
-          3. **RBI Priority Sector Lending (PSL) District Credit Data**
-          4. **NSSO 77th Round (Schedule 18.2: Debt & Investment)**"*
-        """)
-
-    with st.expander("Q6: Why does the system output 'Suggested Products' instead of an approved loan decision?"):
-        st.markdown("""
-        **Operational Boundary Answer:**
-        > *"In institutional banking, automated algorithmic loan approvals without human oversight introduce severe regulatory and credit risks. 
-        
-        **MicroSegment is a Decision-Support System, not an Automated Underwriter:**
-        - It recommends the *optimal product archetype and cashflow structure* (e.g., harvest-aligned bullet repayment vs. monthly EMI) based on behavioral clustering.
-        - Formal credit sanction remains subject to human loan officer review, KYC compliance, debt-service capacity appraisal, and institutional credit bureau checks (CIBIL/Equifax)."*
-        """)
-
-    with st.expander("Q7: Why did you apply the Yeo-Johnson Power Transformation before clustering?"):
-        st.markdown("""
-        **Mathematical Rationale:**
-        > *"Rural enterprise financials exhibit extreme right-skewness (monthly revenue skewness was $+2.78$). In standard Euclidean distance calculations used by K-Means, large revenue values would completely dominate all other features.
-        
-        We selected **Yeo-Johnson transformation** over Box-Cox because it supports zero and negative values (common in net margins and delay counts). It successfully normalized revenue skewness from $+2.78 \to 0.006$ via maximum likelihood estimation (MLE), ensuring balanced distance computations."*
-        """)
 
 st.markdown("---")
 st.caption("MicroSegment | Academic Capstone Project (INT 396) | Python, Scikit-Learn & Streamlit | Calibrated Synthetic Portfolio")
