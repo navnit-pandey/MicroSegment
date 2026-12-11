@@ -33,8 +33,60 @@ from src.features import RuralFeatureEngineer
 
 
 # ─────────────────────────────────────────────────────────────────────
-# 1. Training & Cross-Validation
+# 1. Shared Classifier Configuration & Training
 # ─────────────────────────────────────────────────────────────────────
+
+CLASSIFIER_FEATURE_COLS = [
+    "monthly_revenue", "loan_amount", "interest_concession_pct", "tenure_months",
+    "repayment_ratio", "revenue_to_loan_ratio", "income_stability",
+    "business_maturity", "financial_inclusion_score", "digital_adoption_score",
+    "years_in_business", "num_employees", "num_delayed_installments",
+    "savings_balance_ratio", "digital_payment_ratio"
+]
+
+
+def _resolve_repo_path(rel_path: str) -> str:
+    """Resolve a path relative to CWD or repository root."""
+    if os.path.exists(rel_path):
+        return rel_path
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    candidate = os.path.join(repo_root, rel_path)
+    return candidate if os.path.exists(candidate) else rel_path
+
+
+def _build_rf_classifier() -> RandomForestClassifier:
+    """Construct the deterministic production Random Forest classifier."""
+    return RandomForestClassifier(
+        n_estimators=200,
+        max_depth=8,
+        min_samples_leaf=4,
+        max_features="sqrt",
+        random_state=42,
+        class_weight="balanced",
+        n_jobs=-1
+    )
+
+
+def _fit_classifier_from_csv(
+    data_path: str = "data/processed/rural_micro_entrepreneurs_segmented.csv"
+) -> dict:
+    """Train classifier directly from segmented CSV when pre-built pickle is incompatible or missing."""
+    resolved_data = _resolve_repo_path(data_path)
+    if not os.path.exists(resolved_data):
+        raise FileNotFoundError(
+            f"Cannot load or rebuild classifier: missing both model file and dataset '{data_path}'."
+        )
+    df = pd.read_csv(resolved_data)
+    X = df[CLASSIFIER_FEATURE_COLS].copy()
+    y = df["segment_label"].values
+    rf = _build_rf_classifier()
+    rf.fit(X, y)
+    return {
+        "model": rf,
+        "feature_cols": CLASSIFIER_FEATURE_COLS,
+        "classes": [int(c) for c in rf.classes_],
+    }
+
 
 def train_production_classifier(
     data_path: str = "data/processed/rural_micro_entrepreneurs_segmented.csv",
@@ -49,16 +101,8 @@ def train_production_classifier(
     print("=" * 65)
 
     df = pd.read_csv(data_path)
-    
-    # Feature columns used for classification
-    feature_cols = [
-        "monthly_revenue", "loan_amount", "interest_concession_pct", "tenure_months",
-        "repayment_ratio", "revenue_to_loan_ratio", "income_stability",
-        "business_maturity", "financial_inclusion_score", "digital_adoption_score",
-        "years_in_business", "num_employees", "num_delayed_installments",
-        "savings_balance_ratio", "digital_payment_ratio"
-    ]
-    
+    feature_cols = CLASSIFIER_FEATURE_COLS
+
     X = df[feature_cols].copy()
     y = df["segment_label"].values
 
@@ -68,15 +112,7 @@ def train_production_classifier(
     print("\n[Step 2] Executing 5-Fold Stratified Cross-Validation (Partition Emulation Fidelity) ...")
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     
-    rf = RandomForestClassifier(
-        n_estimators=200,
-        max_depth=8,
-        min_samples_leaf=4,
-        max_features="sqrt",
-        random_state=42,
-        class_weight="balanced",
-        n_jobs=-1
-    )
+    rf = _build_rf_classifier()
     
     y_pred_cv = cross_val_predict(rf, X, y, cv=cv)
     
@@ -157,10 +193,21 @@ class RealTimeSegmentInferenceEngine:
     data, runs necessary feature transformations, assigns the segment, and generates
     the operational advisory card.
     """
-    def __init__(self, model_path: str = "models/production_classifier.joblib"):
-        if not os.path.exists(model_path):
-            raise FileNotFoundError(f"Model file {model_path} not found. Run training first.")
-        self.artifact = joblib.load(model_path)
+    def __init__(
+        self,
+        model_path: str = "models/production_classifier.joblib",
+        fallback_data_path: str = "data/processed/rural_micro_entrepreneurs_segmented.csv"
+    ):
+        resolved_model = _resolve_repo_path(model_path)
+        self.artifact = None
+        if os.path.exists(resolved_model):
+            try:
+                self.artifact = joblib.load(resolved_model)
+            except (TypeError, ValueError, AttributeError, ImportError, ModuleNotFoundError, EOFError, OSError):
+                # Re-fit in-memory when pickle binary layout differs across OS or scikit-learn versions
+                self.artifact = None
+        if self.artifact is None:
+            self.artifact = _fit_classifier_from_csv(fallback_data_path)
         self.model = self.artifact["model"]
         self.feature_cols = self.artifact["feature_cols"]
         self.fe = RuralFeatureEngineer()
